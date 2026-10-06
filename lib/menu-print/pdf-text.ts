@@ -1,4 +1,4 @@
-import type { PDFPage, Color } from "pdf-lib";
+import { LineJoinStyle, setLineJoin, type PDFPage, type Color } from "pdf-lib";
 import type { Font as OpentypeFont } from "opentype.js";
 import { parseFormattedText } from "@/lib/menu-text-formatting";
 
@@ -48,10 +48,16 @@ export function drawOutlinedText(page: PDFPage, font: OpentypeFont, text: string
   // throws trying to parse "NaN" as a number. Per-character advance avoids
   // that lookup entirely; the kerning lost is not visually meaningful for
   // menu text.
+  // Round line joins for the matching stroke below. The default (miter)
+  // join turns the acute corners of glyphs like "/", "y" and the ends of a
+  // "T" crossbar into visible spikes, since the stroke pokes out past the
+  // fill at sharp angles. Round joins keep the 0.3pt stroke invisible.
+  page.pushOperators(setLineJoin(LineJoinStyle.Round));
+
   let cursor = x;
   for (const ch of text) {
     const path = font.getPath(ch, 0, 0, size);
-    const d = closeSvgSubpaths(path.toPathData(3));
+    const d = closeSvgSubpaths(glyphPathData(path.commands));
     if (d && !d.includes("NaN")) {
       // A thin matching-colour stroke alongside the fill, not just the fill
       // alone. Brown Pro's monoline strokes (the crossbar of a capital T,
@@ -67,6 +73,25 @@ export function drawOutlinedText(page: PDFPage, font: OpentypeFont, text: string
     }
     cursor += font.getAdvanceWidth(ch, size) + letterSpacing;
   }
+}
+
+// opentype.js's Path.toPathData() silently drops the final lineTo of a
+// contour (it assumes the closing segment back to the start is implied),
+// which is wrong whenever that last point isn't collinear with the close --
+// e.g. the bottom-left corner of a "/" or the top-left of a "T" crossbar,
+// the ends of a "y" tail. The result was a glyph with a corner missing and a
+// diagonal cut across it (the "pointed" terminals on /, T and y). This builds
+// the path data directly from the glyph's commands so no point is lost.
+function glyphPathData(commands: { type: string; x?: number; y?: number; x1?: number; y1?: number; x2?: number; y2?: number }[]): string {
+  const r = (n: number | undefined) => String(Number((n ?? 0).toFixed(3)));
+  const out: string[] = [];
+  for (const c of commands) {
+    if (c.type === "M" || c.type === "L") out.push(`${c.type}${r(c.x)} ${r(c.y)}`);
+    else if (c.type === "C") out.push(`C${r(c.x1)} ${r(c.y1)} ${r(c.x2)} ${r(c.y2)} ${r(c.x)} ${r(c.y)}`);
+    else if (c.type === "Q") out.push(`Q${r(c.x1)} ${r(c.y1)} ${r(c.x)} ${r(c.y)}`);
+    // "Z" is handled by closeSvgSubpaths() below
+  }
+  return out.join("");
 }
 
 // opentype.js's Path.toPathData() never emits a "Z" (closepath) -- each

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, CalendarDays, Users, ClipboardList, Mail, Palette, UtensilsCrossed, FolderOpen } from "lucide-react";
+import { LayoutGrid, CalendarDays, Users, ClipboardList, Mail, Palette, UtensilsCrossed, FolderOpen, Globe } from "lucide-react";
 import { useVenue } from "@/context/venue-context";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { href: "/social/content", label: "Content", icon: FolderOpen },
   { href: "/guests", label: "Guests", icon: Users },
   { href: "/reservations", label: "Reservations", icon: ClipboardList },
+  { href: "/website", label: "Website", icon: Globe },
   { href: "/marketing", label: "Marketing", icon: Mail },
 ];
 

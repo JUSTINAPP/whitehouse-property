@@ -27,6 +27,10 @@ import {
   Target,
   MapPin,
   Star,
+  Globe,
+  Inbox,
+  Clock,
+  FileText,
 } from "lucide-react";
 import { VenueSwitcher } from "./venue-switcher";
 import { useVenue } from "@/context/venue-context";
@@ -68,6 +72,18 @@ const NAV_ITEMS = [
     children: [
       { href: "/functions", label: "Calendar", icon: Calendar },
       { href: "/functions/analytics", label: "Analytics", icon: LineChart },
+    ],
+  },
+  {
+    href: "/website",
+    label: "Website",
+    icon: Globe,
+    children: [
+      { href: "/website", label: "Overview", icon: LayoutGrid },
+      { href: "/website/whats-on", label: "What's On", icon: Megaphone },
+      { href: "/website/menus", label: "Menus", icon: FileText },
+      { href: "/website/settings", label: "Hours & Announcements", icon: Clock },
+      { href: "/website/enquiries", label: "Enquiries", icon: Inbox },
     ],
   },
   {

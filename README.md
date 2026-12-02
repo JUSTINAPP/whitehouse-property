@@ -92,3 +92,21 @@ git push origin main
 ```
 
 then import the repo into Vercel and add the environment variables above.
+
+## Website (The Vicar)
+
+The **Website** section edits The Vicar's public site
+(`JUSTINAPP/the-vicar-website`): What's On, menu PDFs, hours, the
+announcement bar, and the enquiries submitted through the site's forms.
+Select The Vicar in the venue switcher to use it.
+
+- Tables: `site_events`, `site_menus`, `site_settings`, `site_enquiries`
+  plus the public `site-media` storage bucket. Run
+  `supabase/migrations/006_website_content.sql` once in the SQL Editor.
+  These tables have RLS on (unlike the rest of this project) because the
+  public website reads them with the anon key.
+- After every save the dashboard calls `/api/website/revalidate`, which
+  pings the site's `/api/revalidate` so changes show immediately. Set
+  `NEXT_PUBLIC_VICAR_SITE_URL` and `VICAR_REVALIDATE_SECRET` (see
+  `.env.local.example`).
+- To add another venue's site, add it to `lib/website/config.ts`.
